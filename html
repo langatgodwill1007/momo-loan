@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>MoMo Loans · educational demo</title>
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ----- CSS reset & base ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f9fdfb;
+      color: #1c2e24;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --green: #0f6e3f;
+      --green-light: #e2f0e9;
+      --green-soft: #c8e6d9;
+      --green-dark: #0a4f2c;
+      --white: #ffffff;
+      --gray-100: #f4f7f5;
+      --gray-200: #dde9e2;
+      --shadow: 0 8px 20px rgba(0, 60, 20, 0.06);
+      --radius: 24px;
+      --radius-sm: 16px;
+    }
+
+    /* ----- typography & containers ----- */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--green-dark);
+    }
+
+    .section-subtitle {
+      font-size: 1.1rem;
+      color: #2d4b3b;
+      margin-bottom: 2rem;
+      max-width: 700px;
+    }
+
+    /* ----- buttons ----- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--green);
+      color: white;
+      font-weight: 600;
+      padding: 0.85rem 2rem;
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(15, 110, 63, 0.2);
+      letter-spacing: 0.01em;
+    }
+
+    .btn:hover {
+      background-color: var(--green-dark);
+      transform: scale(1.02);
+      box-shadow: 0 8px 18px rgba(15, 110, 63, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: var(--green-light);
+      color: var(--green-dark);
+      transform: scale(1.02);
+    }
+
+    /* ----- header / navbar ----- */
+    .navbar {
+      background: var(--white);
+      box-shadow: 0 4px 12px rgba(0, 40, 10, 0.04);
+      padding: 0.9rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .logo i {
+      background: var(--green);
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1e3a2b;
+      font-weight: 500;
+      transition: color 0.15s;
+      font-size: 1rem;
+      padding: 0.3rem 0;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--green);
+      border-bottom-color: var(--green);
+    }
+
+    .nav-cta .btn {
+      padding: 0.65rem 1.8rem;
+      font-size: 0.95rem;
+    }
+
+    /* mobile menu: no js toggle, simply wrap items */
+    @media (max-width: 800px) {
+      .navbar .container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .logo {
+        justify-content: center;
+      }
+
+      .nav-links {
+        justify-content: center;
+        gap: 1.2rem;
+        margin-top: 8px;
+      }
+
+      .nav-cta {
+        display: flex;
+        justify-content: center;
+        margin-top: 6px;
+      }
+    }
+
+    /* ----- home / hero ----- */
+    .hero {
+      padding: 2.5rem 0 3.5rem;
+      background: linear-gradient(145deg, #ffffff 0%, #f0f9f3 100%);
+    }
+
+    .hero .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: 3.2rem;
+      color: var(--green-dark);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #2a4a38;
+      margin-bottom: 2rem;
+      max-width: 500px;
+    }
+
+    .hero-illustration {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+      border: 1px solid #d9eee2;
+    }
+
+    .hero-illustration i {
+      font-size: 5rem;
+      color: var(--green);
+      margin-bottom: 0.5rem;
+      animation: float 3s infinite ease-in-out;
+    }
+
+    .hero-illustration .phone-mock {
+      background: #e5f2eb;
+      border-radius: 30px;
+      padding: 1.6rem 0.8rem;
+      max-width: 220px;
+      margin: 0 auto;
+      border: 2px solid white;
+      box-shadow: 0 12px 22px -8px rgba(0, 50, 20, 0.2);
+    }
+
+    .phone-mock i {
+      font-size: 4rem;
+      color: var(--green-dark);
+      animation: float 2.8s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+
+    @media (max-width: 750px) {
+      .hero .container {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .hero p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    /* ----- calculator section ----- */
+    .calculator-section {
+      padding: 3.5rem 0;
+      background: var(--white);
+    }
+
+    .calc-card {
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 8px 18px rgba(10, 60, 30, 0.06);
+      border: 1px solid #d2e8dd;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .input-group {
+      margin-bottom: 1.8rem;
+    }
+
+    .input-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .input-group label span:last-child {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      margin: 8px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 60, 20, 0.3);
+      border: 2px solid white;
+      transition: 0.1s;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      cursor: pointer;
+      border: 2px solid white;
+    }
+
+    .range-values {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #4b6b59;
+      margin-top: 2px;
+    }
+
+    .calc-results {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 1.6rem;
+      margin: 1.8rem 0 1rem;
+      border-left: 6px solid var(--green);
+      box-shadow: 0 4px 12px rgba(0, 50, 20, 0.04);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.7rem 0;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .disclaimer {
+      font-size: 0.85rem;
+      color: #4f6f5e;
+      background: #eef7f2;
+      padding: 0.9rem 1.2rem;
+      border-radius: 40px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .disclaimer i {
+      color: var(--green);
+    }
+
+    /* ----- how it works ----- */
+    .how-section {
+      padding: 3.5rem 0;
+      background: var(--green-light);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .step-card {
+      background: white;
+      border-radius: var(--radius-sm);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .step-number {
+      background: var(--green);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 auto 1.3rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.7rem;
+      color: var(--green-dark);
+    }
+
+    .step-card p {
+      color: #3c5c4b;
+    }
+
+    @media (max-width: 700px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    /* ----- about & contact split ----- */
+    .about-contact {
+      padding: 3.5rem 0;
+      background: var(--white);
+    }
+
+    .about-contact .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    .about-card, .contact-card {
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--gray-200);
+    }
+
+    .about-card h2, .contact-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.2rem 0;
+      font-size: 1rem;
+      color: #1e3a2b;
+    }
+
+    .contact-item i {
+      width: 28px;
+      color: var(--green);
+      font-size: 1.3rem;
+      text-align: center;
+    }
+
+    .fiction-note {
+      background: #fff6e5;
+      border-left: 4px solid #f5b342;
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: #755b2e;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 700px) {
+      .about-contact .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ----- footer ----- */
+    footer {
+      background: #0d2e1e;
+      color: #d9efe2;
+      padding: 2.5rem 0 1.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .footer-links a {
+      color: #cbe6d8;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: color 0.15s;
+      border-bottom: 1px solid transparent;
+    }
+
+    .footer-links a:hover {
+      color: white;
+      border-bottom-color: var(--green-soft);
+    }
+
+    .copyright {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9abfaa;
+      border-top: 1px solid #1f4a32;
+      padding-top: 1.5rem;
+    }
+
+    /* utilities */
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 2rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <!-- HEADER / NAVBAR -->
+  <header class="navbar">
+    <div class="container">
+      <a href="#" class="logo">
+        <i class="fas fa-wallet"></i>
+        <span>MoMo Loans</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#calculator" class="btn" style="padding:0.65rem 1.8rem;font-size:0.95rem;">Apply Now</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOMEPAGE / HERO -->
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="hero-text">
+          <h1>Get Instant Cash in Your Mobile Wallet</h1>
+          <p>This is a <strong>demo educational interface</strong> that illustrates how a mobile loan calculator works. No real money, no personal data — just learning.</p>
+          <a href="#calculator" class="btn">
+            <i class="fas fa-calculator"></i> Try the calculator
+          </a>
+        </div>
+        <div class="hero-illustration">
+          <div class="phone-mock">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <p style="margin-top:1rem; font-weight:500; color:#0a4f2c;"><i class="fas fa-chart-line"></i> transparent examples</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOAN CALCULATOR -->
+    <section id="calculator" class="calculator-section">
+      <div class="container">
+        <h2 class="text-center">📱 Loan calculator (illustrative)</h2>
+        <p class="section-subtitle text-center" style="margin-left:auto;margin-right:auto;">Adjust the sliders to see estimated monthly repayments. All figures are examples only.</p>
+
+        <div class="calc-card">
+          <!-- Loan amount selector -->
+          <div class="input-group">
+            <label>
+              <span>Loan amount</span>
+              <span id="amountDisplay">500</span>
+            </label>
+            <input type="range" id="loanAmount" min="100" max="5000" value="500" step="50">
+            <div class="range-values">
+              <span>100</span>
+              <span>5000</span>
+            </div>
+          </div>
+
+          <!-- Repayment period -->
+          <div class="input-group">
+            <label>
+              <span>Repayment period</span>
+              <span id="monthsDisplay">6 months</span>
+            </label>
+            <input type="range" id="loanTerm" min="3" max="24" value="6" step="1">
+            <div class="range-values">
+              <span>3 mo</span>
+              <span>24 mo</span>
+            </div>
+          </div>
+
+          <!-- Calculation results -->
+          <div class="calc-results">
+            <div class="result-row">
+              <span>Illustrative interest rate</span>
+              <span>5% (flat) *</span>
+            </div>
+            <div class="result-row">
+              <span>Estimated monthly repayment</span>
+              <span id="monthlyPayment">$0.00</span>
+            </div>
+            <div class="result-row">
+              <span>Total repayment estimate</span>
+              <span id="totalPayment">$0.00</span>
+            </div>
+          </div>
+
+          <div class="disclaimer">
+            <i class="fas fa-info-circle"></i> <strong>Example only</strong> — not a loan offer. Figures are illustrative.
+          </div>
+          <p style="font-size:0.8rem; text-align:center; margin-top:0.8rem; color:#416b53;">* Flat interest rate, for demonstration purposes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="how-section">
+      <div class="container">
+        <h2 class="text-center">How it works</h2>
+        <p class="section-subtitle text-center" style="margin-left:auto;margin-right:auto;">Three simple steps to understand the demo.</p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Explore the calculator</h3>
+            <p>Move the sliders to choose a loan amount and repayment period.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Review illustrative estimate</h3>
+            <p>See how monthly and total repayments are calculated – all examples.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Responsible borrowing</h3>
+            <p>This site is purely educational. Always consider real terms before borrowing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT US + CONTACT (two columns) -->
+    <section id="about" class="about-contact">
+      <div class="container">
+        <div class="about-card">
+          <h2>About Us</h2>
+          <p style="margin-bottom:1rem;">MoMo Loans is a <strong>fictional, educational demo</strong> designed to show how a mobile loan calculator might look and behave. We do not offer real loans, collect personal data, or request any sensitive information.</p>
+          <p>Our goal is to help users understand repayment estimates in a safe, transparent environment. All numbers and examples are purely illustrative.</p>
+          <p style="margin-top:1rem; font-style:italic; color:#2d5a41;"><i class="fas fa-leaf"></i> Learn responsibly, borrow wisely.</p>
+        </div>
+        <div id="contact" class="contact-card">
+          <h2>Contact (sample)</h2>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>123 Demo Street, Example City (fictional)</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <span>demo@momoloans.example</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone-alt"></i>
+            <span>+1 (000) 000-0000</span>
+          </div>
+          <div class="fiction-note">
+            <i class="fas fa-exclamation-triangle"></i> This is fictional demonstration content. No real support, no personal data collection.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms and Conditions</a>
+      </div>
+      <div class="copyright">
+        &copy; 2025 MoMo Loans – educational demo. Not a real financial service.
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript (calculator + smooth behavior) -->
+  <script>
+    (function() {
+      // ----- DOM references -----
+      const amountSlider = document.getElementById('loanAmount');
+      const termSlider = document.getElementById('loanTerm');
+      const amountDisplay = document.getElementById('amountDisplay');
+      const monthsDisplay = document.getElementById('monthsDisplay');
+      const monthlyPaymentSpan = document.getElementById('monthlyPayment');
+      const totalPaymentSpan = document.getElementById('totalPayment');
+
+      // interest rate: 5% flat (illustrative)
+      const ANNUAL_FLAT_RATE = 0.05;
+
+      // ----- helper to update UI and calculations -----
+      function updateCalculator() {
+        // get values
+        const principal = parseFloat(amountSlider.value);
+        const months = parseInt(termSlider.value, 10);
+
+        // update displayed labels
+        amountDisplay.textContent = principal.toFixed(0);
+        monthsDisplay.textContent = months + (months === 1 ? ' month' : ' months');
+
+        // Illustrative flat interest calculation (total interest = principal * rate * (months/12))
+        // We treat the 5% rate as a flat annual rate for the demo, but for short terms we can simplify.
+        // Better: show an example where total interest = principal * (rate) * (months/12)
+        // and total repayment = principal + total interest.
+        const totalInterest = principal * ANNUAL_FLAT_RATE * (months / 12);
+        const totalRepayment = principal + totalInterest;
+        const monthlyRepayment = totalRepayment / months;
+
+        // Update DOM (formatted with $, two decimals)
+        monthlyPaymentSpan.textContent = '$' + monthlyRepayment.toFixed(2);
+        totalPaymentSpan.textContent = '$' + totalRepayment.toFixed(2);
+      }
+
+      // ----- attach event listeners -----
+      amountSlider.addEventListener('input', updateCalculator);
+      termSlider.addEventListener('input', updateCalculator);
+
+      // initial calculation on page load
+      updateCalculator();
+
+      // smooth navigation (hash links) - optional enhancement
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            e.preventDefault();
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    })();
+  </script>
+
+  <!-- small extra style for consistency -->
+  <style>
+    /* additional responsiveness for small devices */
+    @media (max-width: 480px) {
+      .container { padding: 0 16px; }
+      .hero h1 { font-size: 2rem; }
+      .calc-card { padding: 1.5rem 1rem; }
+      .result-row { font-size: 1rem; }
+      .btn { padding: 0.75rem 1.4rem; font-size: 0.95rem; }
+      .logo { font-size: 1.5rem; }
+    }
+    /* ensure no input password/collect stuff appears — all fields are range sliders only */
+  </style>
+</body>
+</html>
