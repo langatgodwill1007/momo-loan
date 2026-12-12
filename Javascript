@@ -1,0 +1,375 @@
+/**
+ * MoMo Loans – Educational Demo Website
+ * script.js
+ *
+ * Provides:
+ *  - Interactive loan calculator (amount + term → illustrative repayment estimates)
+ *  - Mobile navigation toggle
+ *  - Smooth section navigation
+ *  - Demo-safe button feedback (no real loan processing)
+ *  - Input validation for range sliders
+ *
+ * NOTE: This is a fictional educational demo. No personal data is collected,
+ *       no real loans are offered, and no OTPs/passwords/documents are requested.
+ */
+
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. CONSTANTS & CONFIGURATION
+     ============================================================ */
+
+  /** Illustrative flat annual interest rate used ONLY for the demo. */
+  const DEMO_FLAT_ANNUAL_RATE = 0.05; // 5%
+
+  /** Minimum and maximum bounds for the amount slider (in currency units). */
+  const AMOUNT_MIN = 100;
+  const AMOUNT_MAX = 5000;
+
+  /** Minimum and maximum bounds for the repayment term (months). */
+  const TERM_MIN = 3;
+  const TERM_MAX = 24;
+
+  /* ============================================================
+     2. DOM REFERENCES
+     ============================================================ */
+
+  // --- Calculator elements ---
+  const amountSlider = document.getElementById('loanAmount');
+  const termSlider = document.getElementById('loanTerm');
+  const amountDisplay = document.getElementById('amountDisplay');
+  const monthsDisplay = document.getElementById('monthsDisplay');
+  const monthlyPaymentEl = document.getElementById('monthlyPayment');
+  const totalPaymentEl = document.getElementById('totalPayment');
+
+  // --- Navigation elements ---
+  const navbar = document.querySelector('.navbar');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const applyNowBtn = document.querySelector('.nav-cta .btn');
+
+  /* ============================================================
+     3. UTILITIES
+     ============================================================ */
+
+  /**
+   * Format a number as a currency string with two decimals.
+   * @param {number} value
+   * @returns {string} e.g. "$123.45"
+   */
+  function formatCurrency(value) {
+    const safe = Number.isFinite(value) ? value : 0;
+    return '$' + safe.toFixed(2);
+  }
+
+  /**
+   * Clamp a numeric value between a min and max.
+   * @param {number} value
+   * @param {number} min
+   * @param {number} max
+   * @returns {number}
+   */
+  function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+
+  /* ============================================================
+     4. LOAN CALCULATOR
+     ============================================================ */
+
+  /**
+   * Read validated values from the sliders.
+   * Falls back to safe defaults if the DOM values are missing/invalid.
+   * @returns {{ principal: number, months: number }}
+   */
+  function readCalculatorInputs() {
+    const rawPrincipal = parseFloat(amountSlider?.value);
+    const rawMonths = parseInt(termSlider?.value, 10);
+
+    const principal = Number.isFinite(rawPrincipal)
+      ? clamp(rawPrincipal, AMOUNT_MIN, AMOUNT_MAX)
+      : AMOUNT_MIN;
+
+    const months = Number.isFinite(rawMonths)
+      ? clamp(rawMonths, TERM_MIN, TERM_MAX)
+      : TERM_MIN;
+
+    return { principal, months };
+  }
+
+  /**
+   * Calculate illustrative repayment figures.
+   * Uses a simple flat-rate model: total interest = principal × rate × (months / 12).
+   * This is purely educational — not an actual loan offer.
+   * @param {number} principal
+   * @param {number} months
+   * @returns {{ totalInterest: number, totalRepayment: number, monthlyPayment: number }}
+   */
+  function calculateRepayments(principal, months) {
+    const totalInterest = principal * DEMO_FLAT_ANNUAL_RATE * (months / 12);
+    const totalRepayment = principal + totalInterest;
+    const monthlyPayment = totalRepayment / months;
+
+    return { totalInterest, totalRepayment, monthlyPayment };
+  }
+
+  /**
+   * Update all calculator UI elements (labels + results).
+   * Called on page load and whenever a slider changes.
+   */
+  function updateCalculator() {
+    const { principal, months } = readCalculatorInputs();
+    const { totalRepayment, monthlyPayment } = calculateRepayments(
+      principal,
+      months
+    );
+
+    // Update the slider value labels
+    if (amountDisplay) {
+      amountDisplay.textContent = principal.toFixed(0);
+    }
+    if (monthsDisplay) {
+      monthsDisplay.textContent =
+        months + (months === 1 ? ' month' : ' months');
+    }
+
+    // Update the calculated results
+    if (monthlyPaymentEl) {
+      monthlyPaymentEl.textContent = formatCurrency(monthlyPayment);
+    }
+    if (totalPaymentEl) {
+      totalPaymentEl.textContent = formatCurrency(totalRepayment);
+    }
+  }
+
+  /**
+   * Attach input listeners to both sliders so the calculator
+   * recalculates live as the user drags.
+   */
+  function initCalculator() {
+    if (!amountSlider || !termSlider) {
+      console.warn('MoMo Loans: calculator sliders not found.');
+      return;
+    }
+
+    // 'input' fires continuously while dragging — provides live feedback
+    amountSlider.addEventListener('input', updateCalculator);
+    termSlider.addEventListener('input', updateCalculator);
+
+    // Also handle 'change' for keyboard/accessibility users
+    amountSlider.addEventListener('change', updateCalculator);
+    termSlider.addEventListener('change', updateCalculator);
+
+    // Initial calculation on page load
+    updateCalculator();
+  }
+
+  /* ============================================================
+     5. MOBILE NAVIGATION
+     ============================================================ */
+
+  /**
+   * Since the layout uses a wrap-based responsive navbar (no hamburger
+   * menu in the HTML), this function ensures graceful behaviour:
+   *  - Adds a subtle shadow when the page is scrolled.
+   *  - Provides a helper to close any open menus (extendable).
+   */
+  function initMobileNav() {
+    if (!navbar) return;
+
+    // Toggle a "scrolled" class for a subtle elevation effect.
+    const handleScroll = () => {
+      if (window.scrollY > 8) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // run once on load
+  }
+
+  /* ============================================================
+     6. SMOOTH SECTION NAVIGATION
+     ============================================================ */
+
+  /**
+   * Enable smooth scrolling for in-page anchor links.
+   * Also moves focus for accessibility (keyboard users).
+   */
+  function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (event) => {
+        const targetId = anchor.getAttribute('href');
+
+        // Ignore bare "#" links
+        if (!targetId || targetId === '#') return;
+
+        const targetEl = document.querySelector(targetId);
+        if (!targetEl) return;
+
+        event.preventDefault();
+
+        targetEl.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+
+        // Keep focus in sync for accessibility
+        targetEl.setAttribute('tabindex', '-1');
+        targetEl.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  /* ============================================================
+     7. DEMO-SAFE BUTTON BEHAVIOUR
+     ============================================================ */
+
+  /**
+   * Show a non-blocking demo notice.
+   * Uses a lightweight toast rather than alert() for a polished feel.
+   * @param {string} message
+   */
+  function showDemoToast(message) {
+    // Remove any existing toast
+    const existing = document.querySelector('.demo-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'demo-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.textContent = message;
+
+    // Inline styles keep this self-contained without editing CSS
+    Object.assign(toast.style, {
+      position: 'fixed',
+      bottom: '24px',
+      left: '50%',
+      transform: 'translateX(-50%) translateY(20px)',
+      maxWidth: '90%',
+      padding: '14px 24px',
+      backgroundColor: '#0a4f2c',
+      color: '#ffffff',
+      fontSize: '0.95rem',
+      fontWeight: '500',
+      borderRadius: '40px',
+      boxShadow: '0 8px 22px rgba(0, 40, 15, 0.25)',
+      zIndex: '9999',
+      opacity: '0',
+      transition: 'opacity 0.25s ease, transform 0.25s ease',
+      textAlign: 'center',
+      pointerEvents: 'none',
+    });
+
+    document.body.appendChild(toast);
+
+    // Animate in
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+
+    // Animate out & remove
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(20px)';
+      setTimeout(() => toast.remove(), 300);
+    }, 3200);
+  }
+
+  /**
+   * Wire up the "Apply Now" CTA to show a clear demo message
+   * rather than pretending to process a real application.
+   */
+  function initDemoButtons() {
+    if (applyNowBtn) {
+      applyNowBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        showDemoToast(
+          '📘 Demo only — this is an educational site. No real application is submitted.'
+        );
+        // Guide the user to the calculator section
+        const calc = document.getElementById('calculator');
+        if (calc) {
+          calc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    // Any footer "Privacy Policy" / "Terms" links (href="#") show a demo notice
+    document.querySelectorAll('.footer-links a[href="#"]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        showDemoToast(
+          '📄 This is a demo — no real privacy policy or terms are provided.'
+        );
+      });
+    });
+  }
+
+  /* ============================================================
+     8. INPUT VALIDATION
+     ============================================================ */
+
+  /**
+   * Defensive validation: if a slider somehow receives an invalid value
+   * (e.g. via devtools or malformed HTML), snap it back into range.
+   */
+  function validateSliders() {
+    if (amountSlider) {
+      const value = parseFloat(amountSlider.value);
+      if (!Number.isFinite(value) || value < AMOUNT_MIN || value > AMOUNT_MAX) {
+        amountSlider.value = AMOUNT_MIN;
+      }
+    }
+
+    if (termSlider) {
+      const value = parseInt(termSlider.value, 10);
+      if (!Number.isFinite(value) || value < TERM_MIN || value > TERM_MAX) {
+        termSlider.value = TERM_MIN;
+      }
+    }
+  }
+
+  /* ============================================================
+     9. INITIALISATION
+     ============================================================ */
+
+  /**
+   * Bootstrap all features once the DOM is ready.
+   */
+  function init() {
+    validateSliders();   // ensure sliders hold valid values
+    initCalculator();    // live calculator
+    initMobileNav();     // navbar scroll behaviour
+    initSmoothScroll();  // smooth anchor navigation
+    initDemoButtons();   // demo-safe CTA feedback
+  }
+
+  // Run after the DOM has been parsed
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  /* ============================================================
+     10. PUBLIC API (optional — useful for testing/debugging)
+     ============================================================ */
+  window.MoMoLoansDemo = {
+    version: '1.0.0',
+    updateCalculator,
+    calculateRepayments,
+    showDemoToast,
+    config: {
+      DEMO_FLAT_ANNUAL_RATE,
+      AMOUNT_MIN,
+      AMOUNT_MAX,
+      TERM_MIN,
+      TERM_MAX,
+    },
+  };
+})();
